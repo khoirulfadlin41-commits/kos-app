@@ -13,7 +13,15 @@ return new class extends Migration
     {
         Schema::create('tagihans', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('penghuni_id')->constrained('penghunis')->cascadeOnDelete();
+            $table->string('periode', 7);             // contoh: 2026-11
+            $table->decimal('jumlah', 12, 2);
+            $table->decimal('denda', 12, 2)->default(0);
+            $table->date('jatuh_tempo');
+            $table->string('status')->default('belum_bayar');
             $table->timestamps();
+
+            $table->unique(['penghuni_id', 'periode']);
         });
     }
 

@@ -13,6 +13,12 @@ return new class extends Migration
     {
         Schema::create('kamars', function (Blueprint $table) {
             $table->id();
+            $table->string('nomor_kamar')->unique();
+            $table->string('tipe');                                  // 'standar' atau 'vip'
+            $table->decimal('luas', 5, 2);                           // m2
+            $table->decimal('harga_dasar', 12, 2);
+            $table->decimal('biaya_fasilitas', 12, 2)->default(0);   // dipakai KamarVIP
+            $table->string('status')->default('tersedia');           // tersedia, terisi, perbaikan
             $table->timestamps();
         });
     }
