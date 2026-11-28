@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Kamar;
 use App\Models\Penghuni;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use LogicException;
@@ -36,7 +35,7 @@ class PenghuniService
             $kamar = Kamar::cari($kamarId);
 
             if (! $kamar instanceof Kamar) {
-                throw (new ModelNotFoundException)->setModel(Kamar::class, [$kamarId]);
+                throw new InvalidArgumentException("Kamar dengan id {$kamarId} tidak ditemukan.");
             }
 
             if (! $kamar->isTersedia()) {
