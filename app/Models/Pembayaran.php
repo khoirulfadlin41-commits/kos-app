@@ -33,22 +33,38 @@ class Pembayaran extends Model
         );
     }
 
-    public function tagihan(): BelongTo
+    public function tagihan(): BelongsTo
     {
-        return $this->belongTo(Tagihan::class);
+        return $this->belongsTo(Tagihan::class);
     }
 
     public function isTerverifikasi(): bool
     {
-        return $this->isTerverifikasi === true;
+        return $this->terverifikasi === true;
     }
 
-    public function verivikasi(): void
+    public function verifikasi(): void
     {
         if ($this->isTerverifikasi()) {
             throw new LogicException('pembayaran ini sudah diverifikasi.');
         }
         $this->terverifikasi = true;
         $this->save();
+    }
+    
+    public function cetakKuitansi(): array
+    {
+        if (! $this->isTerverifikasi()) {
+            throw new LogicException('Kuitansi hanya bisa dicetak untuk pembayaran yang sudah diverifikasi.');
+        }
+
+        return [
+            'nomor' => 'KWT-' . str_pad((string) $this->id, 4, '0', STR_PAD_LEFT),
+            'nama_penghuni' => $this->tagihan->penghuni->nama,
+            'periode' => $this->tagihan->periode,
+            'tanggal' => $this->tanggal->format('d-m-Y'),
+            'jumlah' => $this->jumlah_bayar,
+            'metode' => $this->metode,
+        ];
     }
 }

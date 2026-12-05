@@ -25,18 +25,18 @@ class Tagihan extends Model
 
     public function penghuni(): BelongsTo
     {
-        return $this->belongsTo(penghuni::class);
+        return $this->belongsTo(Penghuni::class);
     }
 
-    public function pembayaran(): HasMany
+    public function pembayarans(): HasMany
     {
-        return $this->hasMany(pambayaran::class);
+        return $this->hasMany(Pembayaran::class);
     }
         public function totalTagihan(): float
     {
         return $this->jumlah + $this->denda;
     }
-    
+
     public function totalDibayar(): float
     {
         return (float) $this->pembayarans()
