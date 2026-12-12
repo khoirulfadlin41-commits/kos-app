@@ -2,6 +2,9 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Models\KamarStandar;
+use App\Models\KamarVIP;
+use App\Http\Controllers\KamarController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -13,8 +16,6 @@ Route::get('/ping', function () {
         'message' => 'API kos-kosan jalan',
     ]);
 });
-use App\Models\KamarStandar;
-use App\Models\KamarVIP;
 
 Route::get('/demo-polimorfisme', function () {
     $daftar = [
@@ -32,3 +33,7 @@ Route::get('/demo-polimorfisme', function () {
         ]),
     ]);
 });
+
+// ===== KAMAR =====
+Route::apiResource('kamar', KamarController::class)->parameters(['kamar' => 'id']);
+Route::patch('kamar/{id}/status', [KamarController::class, 'ubahStatus']);
