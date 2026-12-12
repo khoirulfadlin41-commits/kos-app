@@ -12,10 +12,22 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        $middleware->alias([
+            'role' => \App\Http\Middleware\CekRole::class,
+        ]);
+
+        $middleware->redirectGuestsTo(
+            fn ($request) => $request->is('api/*') ? null : '/login'
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-    $exceptions->shouldRenderJsonWhen(
-        fn ($request, $e) => $request->is('api/*') || $request->expectsJson()
-    );
-})->create();
+        $exceptions->shouldRenderJsonWhen(
+            fn ($request, $e) => $request->is('api/*') || $request->expectsJson()
+        );
+
+        $exceptions->render(function (\Illuminate\Auth\AuthenticationException $e, $request) {
+            if ($request->is('api/*')) {
+                return \App\Support\ApiResponse::gagal('Belum login atau token tidak valid.', 401);
+            }
+        });
+    })->create();
