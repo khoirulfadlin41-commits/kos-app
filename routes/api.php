@@ -1,10 +1,11 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\KamarController;
 use App\Models\KamarStandar;
 use App\Models\KamarVIP;
-use App\Http\Controllers\KamarController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -34,6 +35,22 @@ Route::get('/demo-polimorfisme', function () {
     ]);
 });
 
-// ===== KAMAR =====
-Route::apiResource('kamar', KamarController::class)->parameters(['kamar' => 'id']);
-Route::patch('kamar/{id}/status', [KamarController::class, 'ubahStatus']);
+// ===== AUTH =====
+Route::post('/login', [AuthController::class, 'login']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/me', [AuthController::class, 'me']);
+
+    // ===== KAMAR: semua yang sudah login boleh melihat =====
+    Route::get('kamar', [KamarController::class, 'index']);
+    Route::get('kamar/{id}', [KamarController::class, 'show']);
+
+    // ===== KAMAR: hanya admin =====
+    Route::middleware('role:admin')->group(function () {
+        Route::post('kamar', [KamarController::class, 'store']);
+        Route::match(['put', 'patch'], 'kamar/{id}', [KamarController::class, 'update']);
+        Route::patch('kamar/{id}/status', [KamarController::class, 'ubahStatus']);
+        Route::delete('kamar/{id}', [KamarController::class, 'destroy']);
+    });
+});
