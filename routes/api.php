@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KamarController;
+use App\Http\Controllers\PenghuniController;
 use App\Models\KamarStandar;
 use App\Models\KamarVIP;
 use Illuminate\Http\Request;
@@ -46,11 +47,23 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('kamar', [KamarController::class, 'index']);
     Route::get('kamar/{id}', [KamarController::class, 'show']);
 
+    // ===== PENGHUNI: semua yang sudah login boleh melihat =====
+    Route::get('penghuni', [PenghuniController::class, 'index']);
+    Route::get('penghuni/{id}', [PenghuniController::class, 'show']);
+
     // ===== KAMAR: hanya admin =====
     Route::middleware('role:admin')->group(function () {
         Route::post('kamar', [KamarController::class, 'store']);
         Route::match(['put', 'patch'], 'kamar/{id}', [KamarController::class, 'update']);
         Route::patch('kamar/{id}/status', [KamarController::class, 'ubahStatus']);
         Route::delete('kamar/{id}', [KamarController::class, 'destroy']);
+    });
+
+    // ===== PENGHUNI: hanya admin =====
+    Route::middleware('role:admin')->group(function () {
+        // Didaftarkan sebelum {id} agar "check-in" tidak dibaca sebagai id.
+        Route::post('penghuni/check-in', [PenghuniController::class, 'checkIn']);
+        Route::post('penghuni/{id}/check-out', [PenghuniController::class, 'checkOut']);
+        Route::match(['put', 'patch'], 'penghuni/{id}', [PenghuniController::class, 'update']);
     });
 });
