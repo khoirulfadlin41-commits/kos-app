@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KamarController;
+use App\Http\Controllers\SayaController;
 use App\Models\KamarStandar;
 use App\Models\KamarVIP;
 use Illuminate\Http\Request;
@@ -52,5 +53,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::match(['put', 'patch'], 'kamar/{id}', [KamarController::class, 'update']);
         Route::patch('kamar/{id}/status', [KamarController::class, 'ubahStatus']);
         Route::delete('kamar/{id}', [KamarController::class, 'destroy']);
+    });
+
+    // ===== AKUN PENGHUNI: data milik sendiri =====
+    Route::middleware('role:penghuni')->prefix('saya')->group(function () {
+        Route::get('/', [SayaController::class, 'profil']);
+        Route::get('tagihan', [SayaController::class, 'tagihan']);
     });
 });
