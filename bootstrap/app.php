@@ -25,6 +25,12 @@ return Application::configure(basePath: dirname(__DIR__))
             fn ($request, $e) => $request->is('api/*') || $request->expectsJson()
         );
 
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException $e, $request) {
+    if ($request->is('api/*')) {
+        return \App\Support\ApiResponse::gagal('Anda tidak berhak mengakses data ini.', 403);
+    }
+});
+
         $exceptions->render(function (\Illuminate\Auth\AuthenticationException $e, $request) {
             if ($request->is('api/*')) {
                 return \App\Support\ApiResponse::gagal('Belum login atau token tidak valid.', 401);

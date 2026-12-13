@@ -21,6 +21,6 @@ class CekRole
             return ApiResponse::gagal('Anda tidak memiliki akses ke fitur ini.', 403);
         }
 
-        return $next($request);
+        return $next($request); 
     }
 }
