@@ -34,14 +34,15 @@ class PenghuniApiTest extends TestCase
     }
 
     /** Data penghuni langsung (tanpa lewat API). */
-    private function penghuni(KamarStandar $kamar, ?string $tglKeluar = null): Penghuni
+    private function penghuni(KamarStandar $kamar, ?string $tglKeluar = null, ?User $user = null, string $nama = 'Budi'): Penghuni
     {
         return Penghuni::create([
-            'nama' => 'Budi',
+            'nama' => $nama,
             'no_hp' => '081234567890',
             'tgl_masuk' => '2026-11-01',
             'tgl_keluar' => $tglKeluar,
             'kamar_id' => $kamar->id,
+            'user_id' => $user?->id,
         ]);
     }
 
@@ -85,6 +86,35 @@ class PenghuniApiTest extends TestCase
             ->getJson('/api/penghuni/999')
             ->assertNotFound()
             ->assertJsonPath('success', false);
+    }
+
+    public function test_penghuni_tidak_boleh_membuka_daftar_penghuni(): void
+    {
+        $user = User::factory()->create(['role' => Role::PENGHUNI]);
+
+        $this->actingAs($user, 'sanctum')
+            ->getJson('/api/penghuni')
+            ->assertForbidden();
+    }
+
+    public function test_penghuni_hanya_boleh_melihat_data_dirinya_sendiri(): void
+    {
+        $budi = User::factory()->create(['role' => Role::PENGHUNI]);
+        $ani = User::factory()->create(['role' => Role::PENGHUNI]);
+
+        $penghuniBudi = $this->penghuni($this->kamar('A1'), null, $budi, 'Budi');
+        $penghuniAni = $this->penghuni($this->kamar('A2'), null, $ani, 'Ani');
+
+        // Budi membuka data Ani -> ditolak policy.
+        $this->actingAs($budi, 'sanctum')
+            ->getJson("/api/penghuni/{$penghuniAni->id}")
+            ->assertForbidden();
+
+        // Budi membuka datanya sendiri -> boleh.
+        $this->actingAs($budi, 'sanctum')
+            ->getJson("/api/penghuni/{$penghuniBudi->id}")
+            ->assertOk()
+            ->assertJsonPath('data.nama', 'Budi');
     }
 
     public function test_check_in_berhasil_dan_kamar_menjadi_terisi(): void

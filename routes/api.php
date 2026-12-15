@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KamarController;
+use App\Http\Controllers\LaporanController;
 use App\Http\Controllers\PenghuniController;
+use App\Http\Controllers\SayaController;
 use App\Models\KamarStandar;
 use App\Models\KamarVIP;
 use Illuminate\Http\Request;
@@ -47,8 +49,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('kamar', [KamarController::class, 'index']);
     Route::get('kamar/{id}', [KamarController::class, 'show']);
 
-    // ===== PENGHUNI: semua yang sudah login boleh melihat =====
-    Route::get('penghuni', [PenghuniController::class, 'index']);
+    // ===== PENGHUNI: detail memakai policy (admin semua, penghuni dirinya sendiri) =====
     Route::get('penghuni/{id}', [PenghuniController::class, 'show']);
 
     // ===== KAMAR: hanya admin =====
@@ -61,9 +62,26 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // ===== PENGHUNI: hanya admin =====
     Route::middleware('role:admin')->group(function () {
+        // Daftar penghuni khusus admin.
+        Route::get('penghuni', [PenghuniController::class, 'index']);
+
         // Didaftarkan sebelum {id} agar "check-in" tidak dibaca sebagai id.
         Route::post('penghuni/check-in', [PenghuniController::class, 'checkIn']);
         Route::post('penghuni/{id}/check-out', [PenghuniController::class, 'checkOut']);
         Route::match(['put', 'patch'], 'penghuni/{id}', [PenghuniController::class, 'update']);
+    });
+
+    // ===== AKUN PENGHUNI: data milik sendiri =====
+    Route::middleware('role:penghuni')->prefix('saya')->group(function () {
+        Route::get('/', [SayaController::class, 'profil']);
+        Route::get('tagihan', [SayaController::class, 'tagihan']);
+    });
+
+    // ===== LAPORAN: hanya admin =====
+    Route::middleware('role:admin')->prefix('laporan')->group(function () {
+        Route::get('pengingat', [LaporanController::class, 'pengingat']);
+        Route::get('tunggakan', [LaporanController::class, 'tunggakan']);
+        Route::get('pemasukan', [LaporanController::class, 'pemasukan']);
+        Route::get('hunian', [LaporanController::class, 'hunian']);
     });
 });

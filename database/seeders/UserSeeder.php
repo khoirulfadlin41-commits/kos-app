@@ -22,5 +22,11 @@ class UserSeeder extends Seeder
             'password' => Hash::make('penghuni123'),
             'role'     => Role::PENGHUNI,
         ]);
+
+        User::updateOrCreate(['email' => 'ani@kos.test'], [
+            'name'     => 'Ani',
+            'password' => Hash::make('penghuni123'),
+            'role'     => Role::PENGHUNI,
+        ]);
     }
 }

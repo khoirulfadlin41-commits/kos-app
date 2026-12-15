@@ -8,6 +8,7 @@ use App\Support\ApiResponse;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use InvalidArgumentException;
 use LogicException;
 
@@ -39,6 +40,9 @@ class PenghuniController extends Controller
         if ($penghuni === null) {
             return ApiResponse::gagal('Penghuni tidak ditemukan', 404);
         }
+
+        // PenghuniPolicy: admin boleh melihat semua, penghuni hanya dirinya sendiri.
+        Gate::authorize('view', $penghuni);
 
         return ApiResponse::sukses($this->format($penghuni), 'Detail penghuni');
     }
