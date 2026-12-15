@@ -7,6 +7,7 @@ use App\Models\KamarStandar;
 use App\Models\KamarVIP;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\LaporanController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -59,5 +60,13 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('role:penghuni')->prefix('saya')->group(function () {
         Route::get('/', [SayaController::class, 'profil']);
         Route::get('tagihan', [SayaController::class, 'tagihan']);
+    });
+
+        // ===== LAPORAN: hanya admin =====
+    Route::middleware('role:admin')->prefix('laporan')->group(function () {
+        Route::get('pengingat', [LaporanController::class, 'pengingat']);
+        Route::get('tunggakan', [LaporanController::class, 'tunggakan']);
+        Route::get('pemasukan', [LaporanController::class, 'pemasukan']);
+        Route::get('hunian', [LaporanController::class, 'hunian']);
     });
 });
