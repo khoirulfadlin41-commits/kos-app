@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\TagihanController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KamarController;
 use App\Http\Controllers\SayaController;
@@ -68,5 +69,10 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('tunggakan', [LaporanController::class, 'tunggakan']);
         Route::get('pemasukan', [LaporanController::class, 'pemasukan']);
         Route::get('hunian', [LaporanController::class, 'hunian']);
+    });
+
+        // ===== TAGIHAN & PEMBAYARAN =====
+    Route::middleware('role:admin')->prefix('tagihan')->group(function () {
+        Route::post('terbitkan', [TagihanController::class, 'terbitkan']);
     });
 });
