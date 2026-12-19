@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\TagihanController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\KamarController;
 use App\Http\Controllers\LaporanController;
@@ -9,6 +10,7 @@ use App\Models\KamarStandar;
 use App\Models\KamarVIP;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PembayaranController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -83,5 +85,17 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('tunggakan', [LaporanController::class, 'tunggakan']);
         Route::get('pemasukan', [LaporanController::class, 'pemasukan']);
         Route::get('hunian', [LaporanController::class, 'hunian']);
+    });
+
+                    // ===== TAGIHAN & PEMBAYARAN (Regina) =====
+    Route::get('tagihan/{id}', [TagihanController::class, 'show'])->whereNumber('id');
+    Route::get('penghuni/{id}/tagihan', [TagihanController::class, 'perPenghuni'])->whereNumber('id');
+    Route::get('pembayaran/{id}/kuitansi', [PembayaranController::class, 'kuitansi'])->whereNumber('id');
+
+    Route::middleware('role:admin')->group(function () {
+        Route::get('tagihan', [TagihanController::class, 'index']);
+        Route::post('tagihan/terbitkan', [TagihanController::class, 'terbitkan']);
+        Route::post('tagihan/{id}/pembayaran', [PembayaranController::class, 'store'])->whereNumber('id');
+        Route::patch('pembayaran/{id}/verifikasi', [PembayaranController::class, 'verifikasi'])->whereNumber('id');
     });
 });
